@@ -37,9 +37,9 @@ namespace StorageManager.UI
             foreach (var (r, n) in Squarify(items, rect))
             {
                 blocks.Add((r, n, 0));
-                if (n.Children != null && r.Width > 60 && r.Height > 40)
+                if (n.Children != null && r.Width > Dpi.S(60) && r.Height > Dpi.S(40))
                 {
-                    var inner = new RectangleF(r.X + 3, r.Y + 20, r.Width - 6, r.Height - 23);
+                    var inner = new RectangleF(r.X + Dpi.S(3), r.Y + Dpi.S(20), r.Width - Dpi.S(6), r.Height - Dpi.S(23));
                     if (inner.Width > 10 && inner.Height > 10)
                         foreach (var (r2, n2) in Squarify(n.Children.Where(c => c.Size > 0).Take(60).ToList(), inner))
                             blocks.Add((r2, n2, 1));
@@ -112,15 +112,15 @@ namespace StorageManager.UI
                 else fill = b.node.IsDir ? Color.FromArgb(205, 225, 247) : Color.FromArgb(230, 241, 251);
                 if (b.node == hover) fill = ControlPaint.Light(fill, 0.3f);
                 using (var br = new SolidBrush(fill)) g.FillRectangle(br, r);
-                using (var pen = new Pen(Color.White, b.depth == 0 ? 2 : 1)) g.DrawRectangle(pen, r);
-                if (b.depth == 0 && r.Width > 50 && r.Height > 18)
+                using (var pen = new Pen(Color.White, b.depth == 0 ? Dpi.S(2f) : Dpi.S(1f))) g.DrawRectangle(pen, r);
+                if (b.depth == 0 && r.Width > Dpi.S(50) && r.Height > Dpi.S(18))
                 {
                     var fg = fill.GetBrightness() < 0.55 ? Color.White : Theme.Text;
-                    TextRenderer.DrawText(g, b.node.Name + "  " + Util.Size(b.node.Size), Theme.Small, new Rectangle(r.X + 4, r.Y + 2, r.Width - 8, 16), fg, TextFormatFlags.EndEllipsis | TextFormatFlags.Left);
+                    TextRenderer.DrawText(g, b.node.Name + "  " + Util.Size(b.node.Size), Theme.Small, new Rectangle(r.X + Dpi.S(4), r.Y + Dpi.S(2), r.Width - Dpi.S(8), Dpi.S(16)), fg, TextFormatFlags.EndEllipsis | TextFormatFlags.Left);
                 }
-                else if (b.depth == 1 && r.Width > 70 && r.Height > 16)
+                else if (b.depth == 1 && r.Width > Dpi.S(70) && r.Height > Dpi.S(16))
                 {
-                    TextRenderer.DrawText(g, b.node.Name, Theme.Small, new Rectangle(r.X + 3, r.Y + 1, r.Width - 6, 15), Theme.Text, TextFormatFlags.EndEllipsis | TextFormatFlags.Left);
+                    TextRenderer.DrawText(g, b.node.Name, Theme.Small, new Rectangle(r.X + Dpi.S(3), r.Y + Dpi.S(1), r.Width - Dpi.S(6), Dpi.S(15)), Theme.Text, TextFormatFlags.EndEllipsis | TextFormatFlags.Left);
                 }
             }
         }

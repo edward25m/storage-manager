@@ -21,18 +21,18 @@ namespace StorageManager.UI
 
         public ExplorePage()
         {
-            var header = new Panel { Dock = DockStyle.Top, Height = 44 };
+            var header = new Panel { Dock = DockStyle.Top, Height = Dpi.S(44) };
             header.Controls.Add(new System.Windows.Forms.Label { Text = "Explore", Font = Theme.H1, AutoSize = true, Location = new Point(0, 0) });
             upBtn = Theme.Button("↑ Up");
-            upBtn.Location = new Point(110, 4);
+            upBtn.Location = new Point(Dpi.S(110), Dpi.S(4));
             upBtn.Click += (s, e) => { if (current?.Parent != null) Show(current.Parent); };
             header.Controls.Add(upBtn);
-            pathLabel = new System.Windows.Forms.Label { AutoSize = true, Location = new Point(190, 10), ForeColor = Theme.Muted, Font = Theme.Font };
+            pathLabel = new System.Windows.Forms.Label { AutoSize = true, Location = new Point(Dpi.S(190), Dpi.S(10)), ForeColor = Theme.Muted, Font = Theme.Font };
             header.Controls.Add(pathLabel);
 
             var split = new SplitContainer { Dock = DockStyle.Fill, BackColor = Theme.Border, FixedPanel = FixedPanel.Panel1 };
             split.Panel1.BackColor = Color.White; split.Panel2.BackColor = Color.White;
-            tree = new TreeView { Dock = DockStyle.Fill, BorderStyle = BorderStyle.None, Font = Theme.Font, HideSelection = false, ShowLines = false, FullRowSelect = true, ItemHeight = 24 };
+            tree = new TreeView { Dock = DockStyle.Fill, BorderStyle = BorderStyle.None, Font = Theme.Font, HideSelection = false, ShowLines = false, FullRowSelect = true, ItemHeight = Dpi.S(24) };
             tree.BeforeExpand += (s, e) => Populate(e.Node);
             tree.AfterSelect += (s, e) => { if (!syncingTree && e.Node?.Tag is Node n) Show(n, false); };
             split.Panel1.Controls.Add(tree);
@@ -54,9 +54,9 @@ namespace StorageManager.UI
             list.KeyDown += (s, e) => { if (e.KeyCode == Keys.Delete) DeleteSelected(); if (e.KeyCode == Keys.Back) upBtn.PerformClick(); };
             list.ContextMenuStrip = BuildMenu();
 
-            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 74, Padding = new Padding(8, 8, 8, 4), BackColor = Color.White };
+            var bottom = new Panel { Dock = DockStyle.Bottom, Height = Dpi.S(74), Padding = new Padding(Dpi.S(8), Dpi.S(8), Dpi.S(8), Dpi.S(4)), BackColor = Color.White };
             info = new System.Windows.Forms.Label { Dock = DockStyle.Fill, ForeColor = Theme.Muted, Font = Theme.Font };
-            var btns = Theme.Row(); btns.Dock = DockStyle.Bottom; btns.Height = 34; btns.AutoSize = false;
+            var btns = Theme.Row(); btns.Dock = DockStyle.Bottom; btns.Height = Dpi.S(34); btns.AutoSize = false;
             deleteBtn = Theme.Button("Delete"); deleteBtn.Click += (s, e) => DeleteSelected();
             openBtn = Theme.Button("Show in File Explorer"); openBtn.Click += (s, e) => { var n = Selected().FirstOrDefault() ?? current; if (n != null) Util.ShowInExplorer(n.FullPath); };
             protectBtn = Theme.Button("Add to never-touch list"); protectBtn.Click += (s, e) => Protect();
@@ -75,9 +75,9 @@ namespace StorageManager.UI
             bool sized = false;
             Resize += (s, e) =>
             {
-                if (sized || Width < 700 || Height < 400) return;
+                if (sized || Width < Dpi.S(700) || Height < Dpi.S(400)) return;
                 sized = true;
-                try { split.SplitterDistance = 260; right.SplitterDistance = (int)(right.Height * 0.42); } catch { sized = false; }
+                try { split.SplitterDistance = Dpi.S(260); right.SplitterDistance = (int)(right.Height * 0.42); } catch { sized = false; }
             };
         }
 

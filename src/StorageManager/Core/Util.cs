@@ -21,6 +21,7 @@ namespace StorageManager.Core
         public static string Size(long bytes)
         {
             if (bytes < 0) bytes = 0;
+            if (bytes > (1L << 52)) return "?"; // impossible value, don't show nonsense
             double b = bytes;
             if (b < 1024) return bytes + " B";
             if (b < 1024 * 1024) return (b / 1024).ToString("0") + " KB";

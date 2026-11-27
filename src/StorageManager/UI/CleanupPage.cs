@@ -19,16 +19,16 @@ namespace StorageManager.UI
 
         public CleanupPage()
         {
-            var header = new Panel { Dock = DockStyle.Top, Height = 78 };
+            var header = new Panel { Dock = DockStyle.Top, Height = Dpi.S(78) };
             header.Controls.Add(new System.Windows.Forms.Label { Text = "Cleanup", Font = Theme.H1, AutoSize = true, Location = new Point(0, 0) });
-            totalLabel = new System.Windows.Forms.Label { AutoSize = true, Location = new Point(2, 40), ForeColor = Theme.Muted, Font = Theme.Font, Text = "Measuring..." };
+            totalLabel = new System.Windows.Forms.Label { AutoSize = true, Location = new Point(Dpi.S(2), Dpi.S(40)), ForeColor = Theme.Muted, Font = Theme.Font, Text = "Measuring..." };
             header.Controls.Add(totalLabel);
-            var row = Theme.Row(); row.Anchor = AnchorStyles.Top | AnchorStyles.Right; row.Location = new Point(400, 8);
+            var row = Theme.Row(); row.Anchor = AnchorStyles.Top | AnchorStyles.Right; row.Location = new Point(Dpi.S(400), Dpi.S(8));
             measureBtn = Theme.Button("Measure again"); measureBtn.Click += (s, e) => Measure();
             cleanBtn = Theme.Button("Clean selected", true); cleanBtn.Click += (s, e) => Clean();
             row.Controls.AddRange(new Control[] { measureBtn, cleanBtn });
             header.Controls.Add(row);
-            header.Resize += (s, e) => row.Left = header.Width - row.Width - 4;
+            header.Resize += (s, e) => row.Left = header.Width - row.Width - Dpi.S(4);
 
             list = Theme.List(("Item", 330), ("Size", 100), ("Label", 90), ("Details", 360));
             list.CheckBoxes = true;
@@ -51,24 +51,24 @@ namespace StorageManager.UI
             list.SelectedIndexChanged += (s, e) => ShowDetail();
             list.DoubleClick += (s, e) => { var c = SelectedCat(); if (c?.Kind == CleanKind.ReviewList) Review(c); };
 
-            var detail = new Card { Dock = DockStyle.Bottom, Height = 130, Margin = new Padding(0, 10, 0, 0) };
-            detailTitle = new System.Windows.Forms.Label { Font = Theme.H2, AutoSize = true, Location = new Point(14, 10) };
-            detailText = new System.Windows.Forms.Label { AutoSize = false, Location = new Point(14, 36), Height = 44, ForeColor = Theme.Muted, Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top };
-            detailButtons = Theme.Row(); detailButtons.Location = new Point(14, 86);
+            var detail = new Card { Dock = DockStyle.Bottom, Height = Dpi.S(130), Margin = new Padding(0, Dpi.S(10), 0, 0) };
+            detailTitle = new System.Windows.Forms.Label { Font = Theme.H2, AutoSize = true, Location = new Point(Dpi.S(14), Dpi.S(10)) };
+            detailText = new System.Windows.Forms.Label { AutoSize = false, Location = new Point(Dpi.S(14), Dpi.S(36)), Height = Dpi.S(44), ForeColor = Theme.Muted, Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top };
+            detailButtons = Theme.Row(); detailButtons.Location = new Point(Dpi.S(14), Dpi.S(86));
             detail.Controls.AddRange(new Control[] { detailTitle, detailText, detailButtons });
-            detail.Resize += (s, e) => detailText.Width = detail.Width - 28;
+            detail.Resize += (s, e) => detailText.Width = detail.Width - Dpi.S(28);
 
-            var links = new Panel { Dock = DockStyle.Bottom, Height = 40 };
-            var lrow = Theme.Row(); lrow.Location = new Point(0, 8);
+            var links = new Panel { Dock = DockStyle.Bottom, Height = Dpi.S(40) };
+            var lrow = Theme.Row(); lrow.Location = new Point(0, Dpi.S(8));
             lrow.Controls.Add(Theme.Lbl("More ways to free space:", null, Theme.Muted));
-            var l1 = new LinkLabel { Text = "Large files", AutoSize = true, LinkColor = Theme.Accent, Margin = new Padding(8, 0, 0, 0) }; l1.Click += (s, e) => Main.Navigate("large");
-            var l2 = new LinkLabel { Text = "Duplicates", AutoSize = true, LinkColor = Theme.Accent, Margin = new Padding(12, 0, 0, 0) }; l2.Click += (s, e) => Main.Navigate("dupes");
-            var l3 = new LinkLabel { Text = "Apps you don't use", AutoSize = true, LinkColor = Theme.Accent, Margin = new Padding(12, 0, 0, 0) }; l3.Click += (s, e) => Main.Navigate("apps");
-            var l4 = new LinkLabel { Text = "De-bloat Windows", AutoSize = true, LinkColor = Theme.Accent, Margin = new Padding(12, 0, 0, 0) }; l4.Click += (s, e) => Main.Navigate("debloat");
+            var l1 = new LinkLabel { Text = "Large files", AutoSize = true, LinkColor = Theme.Accent, Margin = new Padding(Dpi.S(8), 0, 0, 0) }; l1.Click += (s, e) => Main.Navigate("large");
+            var l2 = new LinkLabel { Text = "Duplicates", AutoSize = true, LinkColor = Theme.Accent, Margin = new Padding(Dpi.S(12), 0, 0, 0) }; l2.Click += (s, e) => Main.Navigate("dupes");
+            var l3 = new LinkLabel { Text = "Apps you don't use", AutoSize = true, LinkColor = Theme.Accent, Margin = new Padding(Dpi.S(12), 0, 0, 0) }; l3.Click += (s, e) => Main.Navigate("apps");
+            var l4 = new LinkLabel { Text = "De-bloat Windows", AutoSize = true, LinkColor = Theme.Accent, Margin = new Padding(Dpi.S(12), 0, 0, 0) }; l4.Click += (s, e) => Main.Navigate("debloat");
             lrow.Controls.AddRange(new Control[] { l1, l2, l3, l4 });
             links.Controls.Add(lrow);
 
-            var listCard = new Card { Dock = DockStyle.Fill, Padding = new Padding(2) };
+            var listCard = new Card { Dock = DockStyle.Fill, Padding = new Padding(Dpi.S(2)) };
             listCard.Controls.Add(list);
             Controls.Add(listCard);
             Controls.Add(links);
@@ -238,12 +238,12 @@ namespace StorageManager.UI
             Text = c.Name;
             Font = Theme.Font;
             BackColor = Color.White;
-            Size = new Size(860, 540);
+            Size = new Size(Dpi.S(860), Dpi.S(540));
             StartPosition = FormStartPosition.CenterParent;
             MinimizeBox = false;
             ShowIcon = false;
-            Padding = new Padding(14);
-            var intro = new System.Windows.Forms.Label { Text = c.Desc, Dock = DockStyle.Top, Height = 44, ForeColor = Theme.Muted };
+            Padding = new Padding(Dpi.S(14));
+            var intro = new System.Windows.Forms.Label { Text = c.Desc, Dock = DockStyle.Top, Height = Dpi.S(44), ForeColor = Theme.Muted };
             var list = Theme.List(("Name", 300), ("Size", 90), ("Modified", 110), ("Folder", 320));
             list.CheckBoxes = true;
             foreach (var i in c.Items)
@@ -253,11 +253,11 @@ namespace StorageManager.UI
                 list.Items.Add(it);
             }
             list.ShowItemToolTips = true;
-            var sum = new System.Windows.Forms.Label { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(0, 7, 16, 0) };
+            var sum = new System.Windows.Forms.Label { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(0, Dpi.S(7), Dpi.S(16), 0) };
             Action upd = () => sum.Text = list.CheckedItems.Count + " chosen · " + Util.Size(list.CheckedItems.Cast<ListViewItem>().Sum(x => ((CleanItem)x.Tag).Size));
             list.ItemChecked += (s, e) => upd();
             list.DoubleClick += (s, e) => { if (list.SelectedItems.Count > 0) Util.ShowInExplorer(((CleanItem)list.SelectedItems[0].Tag).Path); };
-            var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 8, 0, 0) };
+            var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = Dpi.S(44), FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, Dpi.S(8), 0, 0) };
             var all = Theme.Button("Select all"); all.Click += (s, e) => { foreach (ListViewItem x in list.Items) x.Checked = true; };
             var none = Theme.Button("Select none"); none.Click += (s, e) => { foreach (ListViewItem x in list.Items) x.Checked = false; };
             var ok = Theme.Button("Done", true);
@@ -269,7 +269,7 @@ namespace StorageManager.UI
             };
             var cancel = Theme.Button("Cancel"); cancel.Click += (s, e) => DialogResult = DialogResult.Cancel;
             bottom.Controls.AddRange(new Control[] { sum, all, none, ok, cancel });
-            var hint = new System.Windows.Forms.Label { Text = "Double-click a row to see it in File Explorer.", Dock = DockStyle.Bottom, Height = 22, ForeColor = Theme.Muted, Font = Theme.Small };
+            var hint = new System.Windows.Forms.Label { Text = "Double-click a row to see it in File Explorer.", Dock = DockStyle.Bottom, Height = Dpi.S(22), ForeColor = Theme.Muted, Font = Theme.Small };
             Controls.Add(list);
             Controls.Add(hint);
             Controls.Add(bottom);

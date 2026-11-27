@@ -18,18 +18,18 @@ namespace StorageManager.UI
 
         public LargeFilesPage()
         {
-            var header = new Panel { Dock = DockStyle.Top, Height = 92 };
+            var header = new Panel { Dock = DockStyle.Top, Height = Dpi.S(92) };
             header.Controls.Add(new System.Windows.Forms.Label { Text = "Large files", Font = Theme.H1, AutoSize = true, Location = new Point(0, 0) });
-            scopeLabel = new System.Windows.Forms.Label { AutoSize = true, Location = new Point(2, 38), ForeColor = Theme.Muted };
+            scopeLabel = new System.Windows.Forms.Label { AutoSize = true, Location = new Point(Dpi.S(2), Dpi.S(38)), ForeColor = Theme.Muted };
             header.Controls.Add(scopeLabel);
-            var row = Theme.Row(); row.Location = new Point(0, 60);
-            row.Controls.Add(new System.Windows.Forms.Label { Text = "Bigger than", AutoSize = true, Margin = new Padding(0, 5, 6, 0) });
-            minSize = new NumericUpDown { Minimum = 10, Maximum = 100000, Increment = 100, Value = Settings.GetInt("largeMin", 500), Width = 80, Margin = new Padding(0, 2, 4, 0) };
+            var row = Theme.Row(); row.Location = new Point(0, Dpi.S(60));
+            row.Controls.Add(new System.Windows.Forms.Label { Text = "Bigger than", AutoSize = true, Margin = new Padding(0, Dpi.S(5), Dpi.S(6), 0) });
+            minSize = new NumericUpDown { Minimum = 10, Maximum = 100000, Increment = 100, Value = Settings.GetInt("largeMin", 500), Width = Dpi.S(80), Margin = new Padding(0, Dpi.S(2), Dpi.S(4), 0) };
             minSize.ValueChanged += (s, e) => { Settings.Set("largeMin", ((int)minSize.Value).ToString()); Fill(); };
             row.Controls.Add(minSize);
-            row.Controls.Add(new System.Windows.Forms.Label { Text = "MB", AutoSize = true, Margin = new Padding(0, 5, 18, 0) });
-            row.Controls.Add(new System.Windows.Forms.Label { Text = "Not changed for", AutoSize = true, Margin = new Padding(0, 5, 6, 0) });
-            age = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130, Margin = new Padding(0, 2, 12, 0) };
+            row.Controls.Add(new System.Windows.Forms.Label { Text = "MB", AutoSize = true, Margin = new Padding(0, Dpi.S(5), Dpi.S(18), 0) });
+            row.Controls.Add(new System.Windows.Forms.Label { Text = "Not changed for", AutoSize = true, Margin = new Padding(0, Dpi.S(5), Dpi.S(6), 0) });
+            age = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = Dpi.S(130), Margin = new Padding(0, Dpi.S(2), Dpi.S(12), 0) };
             age.Items.AddRange(new object[] { "Any time", "3 months", "6 months", "1 year", "2 years" });
             age.SelectedIndex = 0;
             age.SelectedIndexChanged += (s, e) => Fill();
@@ -47,13 +47,13 @@ namespace StorageManager.UI
             list.ItemChecked += (s, e) => UpdateSum();
             list.DoubleClick += (s, e) => { if (list.SelectedItems.Count > 0) Util.ShowInExplorer(((Node)list.SelectedItems[0].Tag).FullPath); };
 
-            var bottom = Theme.Row(); bottom.Dock = DockStyle.Bottom; bottom.AutoSize = false; bottom.Height = 46; bottom.Padding = new Padding(0, 10, 0, 0);
+            var bottom = Theme.Row(); bottom.Dock = DockStyle.Bottom; bottom.AutoSize = false; bottom.Height = Dpi.S(46); bottom.Padding = new Padding(0, Dpi.S(10), 0, 0);
             var del = Theme.Button("Delete ticked", true); del.Click += (s, e) => DeleteChecked();
             var show = Theme.Button("Show in File Explorer"); show.Click += (s, e) => { if (list.SelectedItems.Count > 0) Util.ShowInExplorer(((Node)list.SelectedItems[0].Tag).FullPath); };
-            sumLabel = new System.Windows.Forms.Label { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(8, 7, 0, 0) };
+            sumLabel = new System.Windows.Forms.Label { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(Dpi.S(8), Dpi.S(7), 0, 0) };
             bottom.Controls.AddRange(new Control[] { del, show, sumLabel });
 
-            var card = new Card { Dock = DockStyle.Fill, Padding = new Padding(2) };
+            var card = new Card { Dock = DockStyle.Fill, Padding = new Padding(Dpi.S(2)) };
             card.Controls.Add(list);
             Controls.Add(card);
             Controls.Add(bottom);

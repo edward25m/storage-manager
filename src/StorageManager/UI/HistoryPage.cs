@@ -18,37 +18,37 @@ namespace StorageManager.UI
 
         public HistoryPage()
         {
-            var header = new Panel { Dock = DockStyle.Top, Height = 44 };
+            var header = new Panel { Dock = DockStyle.Top, Height = Dpi.S(44) };
             header.Controls.Add(new System.Windows.Forms.Label { Text = "History", Font = Theme.H1, AutoSize = true, Location = new Point(0, 0) });
 
-            var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, BackColor = Theme.Bg, SplitterWidth = 12 };
+            var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, BackColor = Theme.Bg, SplitterWidth = Dpi.S(12) };
 
             // actions
             var top = split.Panel1;
-            var t1 = new System.Windows.Forms.Label { Text = "What you deleted or changed", Font = Theme.H2, Dock = DockStyle.Top, Height = 28 };
+            var t1 = new System.Windows.Forms.Label { Text = "What you deleted or changed", Font = Theme.H2, Dock = DockStyle.Top, Height = Dpi.S(28) };
             actions = Theme.List(("When", 130), ("What", 460), ("Size", 90), ("Can undo", 260));
             actions.MultiSelect = false;
-            var aBtns = Theme.Row(); aBtns.Dock = DockStyle.Bottom; aBtns.AutoSize = false; aBtns.Height = 44; aBtns.Padding = new Padding(0, 8, 0, 0);
+            var aBtns = Theme.Row(); aBtns.Dock = DockStyle.Bottom; aBtns.AutoSize = false; aBtns.Height = Dpi.S(44); aBtns.Padding = new Padding(0, Dpi.S(8), 0, 0);
             var undo = Theme.Button("Undo selected"); undo.Click += (s, e) => Undo();
             var bin = Theme.Button("Open Recycle Bin"); bin.Click += (s, e) => Util.Open("shell:RecycleBinFolder");
             aBtns.Controls.Add(undo); aBtns.Controls.Add(bin);
-            aBtns.Controls.Add(new System.Windows.Forms.Label { Text = "Deleted files are restored from the Recycle Bin: right-click a file there and choose Restore.", AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(8, 7, 0, 0) });
-            var c1 = new Card { Dock = DockStyle.Fill, Padding = new Padding(2) }; c1.Controls.Add(actions);
+            aBtns.Controls.Add(new System.Windows.Forms.Label { Text = "Deleted files are restored from the Recycle Bin: right-click a file there and choose Restore.", AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(Dpi.S(8), Dpi.S(7), 0, 0) });
+            var c1 = new Card { Dock = DockStyle.Fill, Padding = new Padding(Dpi.S(2)) }; c1.Controls.Add(actions);
             top.Controls.Add(c1); top.Controls.Add(aBtns); top.Controls.Add(t1);
 
             // growth
             var bot = split.Panel2;
-            var t2 = new System.Windows.Forms.Label { Text = "What grew between scans", Font = Theme.H2, Dock = DockStyle.Top, Height = 28 };
-            var gRow = Theme.Row(); gRow.Dock = DockStyle.Top; gRow.AutoSize = false; gRow.Height = 36;
-            gRow.Controls.Add(new System.Windows.Forms.Label { Text = "Compare the latest scan with:", AutoSize = true, Margin = new Padding(0, 5, 8, 0) });
-            compareBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300 };
+            var t2 = new System.Windows.Forms.Label { Text = "What grew between scans", Font = Theme.H2, Dock = DockStyle.Top, Height = Dpi.S(28) };
+            var gRow = Theme.Row(); gRow.Dock = DockStyle.Top; gRow.AutoSize = false; gRow.Height = Dpi.S(36);
+            gRow.Controls.Add(new System.Windows.Forms.Label { Text = "Compare the latest scan with:", AutoSize = true, Margin = new Padding(0, Dpi.S(5), Dpi.S(8), 0) });
+            compareBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = Dpi.S(300) };
             compareBox.SelectedIndexChanged += (s, e) => FillGrowth();
             gRow.Controls.Add(compareBox);
-            growthInfo = new System.Windows.Forms.Label { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(12, 5, 0, 0) };
+            growthInfo = new System.Windows.Forms.Label { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(Dpi.S(12), Dpi.S(5), 0, 0) };
             gRow.Controls.Add(growthInfo);
             growth = Theme.List(("Change", 110), ("Before", 100), ("Now", 100), ("Folder", 600));
             growth.DoubleClick += (s, e) => { if (growth.SelectedItems.Count > 0) Main.Navigate("explore", (string)growth.SelectedItems[0].Tag); };
-            var c2 = new Card { Dock = DockStyle.Fill, Padding = new Padding(2) }; c2.Controls.Add(growth);
+            var c2 = new Card { Dock = DockStyle.Fill, Padding = new Padding(Dpi.S(2)) }; c2.Controls.Add(growth);
             bot.Controls.Add(c2); bot.Controls.Add(gRow); bot.Controls.Add(t2);
 
             Controls.Add(split);
@@ -56,7 +56,7 @@ namespace StorageManager.UI
             bool sized = false;
             Resize += (s, e) =>
             {
-                if (sized || Height < 400) return;
+                if (sized || Height < Dpi.S(400)) return;
                 sized = true;
                 try { split.SplitterDistance = (int)(split.Height * 0.5); } catch { sized = false; }
             };

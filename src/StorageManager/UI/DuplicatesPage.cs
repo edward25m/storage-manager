@@ -23,18 +23,18 @@ namespace StorageManager.UI
 
         public DuplicatesPage()
         {
-            var header = new Panel { Dock = DockStyle.Top, Height = 96 };
+            var header = new Panel { Dock = DockStyle.Top, Height = Dpi.S(96) };
             header.Controls.Add(new System.Windows.Forms.Label { Text = "Duplicates", Font = Theme.H1, AutoSize = true, Location = new Point(0, 0) });
-            scopeLabel = new System.Windows.Forms.Label { AutoSize = true, Location = new Point(2, 38), ForeColor = Theme.Muted };
+            scopeLabel = new System.Windows.Forms.Label { AutoSize = true, Location = new Point(Dpi.S(2), Dpi.S(38)), ForeColor = Theme.Muted };
             header.Controls.Add(scopeLabel);
-            var row = Theme.Row(); row.Location = new Point(0, 62);
+            var row = Theme.Row(); row.Location = new Point(0, Dpi.S(62));
             var choose = Theme.Button("Choose folder..."); choose.Click += (s, e) => ChooseFolder();
             var whole = Theme.Button("Whole drive"); whole.Click += (s, e) => { scope = Main.CurrentKey != null ? Path.GetPathRoot(Main.CurrentKey) : Util.SystemDrive; UpdateScope(); };
             row.Controls.Add(choose); row.Controls.Add(whole);
-            row.Controls.Add(new System.Windows.Forms.Label { Text = "Ignore files under", AutoSize = true, Margin = new Padding(10, 5, 6, 0) });
-            minSize = new NumericUpDown { Minimum = 0, Maximum = 10000, Value = 1, Width = 60, Margin = new Padding(0, 2, 4, 0) };
+            row.Controls.Add(new System.Windows.Forms.Label { Text = "Ignore files under", AutoSize = true, Margin = new Padding(Dpi.S(10), Dpi.S(5), Dpi.S(6), 0) });
+            minSize = new NumericUpDown { Minimum = 0, Maximum = 10000, Value = 1, Width = Dpi.S(60), Margin = new Padding(0, Dpi.S(2), Dpi.S(4), 0) };
             row.Controls.Add(minSize);
-            row.Controls.Add(new System.Windows.Forms.Label { Text = "MB", AutoSize = true, Margin = new Padding(0, 5, 14, 0) });
+            row.Controls.Add(new System.Windows.Forms.Label { Text = "MB", AutoSize = true, Margin = new Padding(0, Dpi.S(5), Dpi.S(14), 0) });
             findBtn = Theme.Button("Find duplicates", true); findBtn.Click += (s, e) => Find();
             cancelBtn = Theme.Button("Cancel"); cancelBtn.Visible = false; cancelBtn.Click += (s, e) => cts?.Cancel();
             row.Controls.Add(findBtn); row.Controls.Add(cancelBtn);
@@ -48,13 +48,13 @@ namespace StorageManager.UI
             list.ItemChecked += (s, e) => { if (!filling) UpdateStatus(); };
             list.DoubleClick += (s, e) => { if (list.SelectedItems.Count > 0) Util.ShowInExplorer(((DupFile)list.SelectedItems[0].Tag).Path); };
 
-            var bottom = Theme.Row(); bottom.Dock = DockStyle.Bottom; bottom.AutoSize = false; bottom.Height = 46; bottom.Padding = new Padding(0, 10, 0, 0);
+            var bottom = Theme.Row(); bottom.Dock = DockStyle.Bottom; bottom.AutoSize = false; bottom.Height = Dpi.S(46); bottom.Padding = new Padding(0, Dpi.S(10), 0, 0);
             delBtn = Theme.Button("Delete ticked copies", true); delBtn.Click += (s, e) => DeleteChecked();
             var reset = Theme.Button("Reset suggestions"); reset.Click += (s, e) => { if (groups != null) { foreach (var g in groups) Duplicates.PickKeeper(g); Fill(); } };
-            status = new System.Windows.Forms.Label { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(8, 7, 0, 0) };
+            status = new System.Windows.Forms.Label { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(Dpi.S(8), Dpi.S(7), 0, 0) };
             bottom.Controls.AddRange(new Control[] { delBtn, reset, status });
 
-            var card = new Card { Dock = DockStyle.Fill, Padding = new Padding(2) };
+            var card = new Card { Dock = DockStyle.Fill, Padding = new Padding(Dpi.S(2)) };
             card.Controls.Add(list);
             Controls.Add(card);
             Controls.Add(bottom);

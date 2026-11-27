@@ -12,7 +12,7 @@ namespace StorageManager.UI
     {
         readonly ListView list;
         readonly System.Windows.Forms.Label status, banner;
-        readonly Button applyBtn, lightBtn, thoroughBtn, customBtn;
+        readonly Button applyBtn, lightBtn, thoroughBtn, customBtn, applyTop;
         readonly Panel bannerPanel;
         List<DebloatItem> items;
         List<(string name, string appx)> cameBack;
@@ -20,18 +20,21 @@ namespace StorageManager.UI
 
         public DebloatPage()
         {
-            var header = new Panel { Dock = DockStyle.Top, Height = 96 };
+            var header = new Panel { Dock = DockStyle.Top, Height = Dpi.S(118) };
             header.Controls.Add(new System.Windows.Forms.Label { Text = "De-bloat Windows", Font = Theme.H1, AutoSize = true, Location = new Point(0, 0) });
-            header.Controls.Add(new System.Windows.Forms.Label { Text = "Pick a level to tick items for you, then untick anything you want to keep. A restore point is made first, and every change can be undone from History.", AutoSize = true, Location = new Point(2, 38), ForeColor = Theme.Muted });
-            var row = Theme.Row(); row.Location = new Point(0, 62);
-            row.Controls.Add(new System.Windows.Forms.Label { Text = "Level:", AutoSize = true, Margin = new Padding(0, 5, 8, 0) });
+            header.Controls.Add(new System.Windows.Forms.Label { Text = "Step 1: pick a level, or tick items yourself.   Step 2: click Apply.   Step 3: restart the laptop when it says done.\nA restore point is made first, and every change can be undone from History.", AutoSize = true, Location = new Point(Dpi.S(2), Dpi.S(38)), ForeColor = Theme.Muted });
+            var row = Theme.Row(); row.Location = new Point(0, Dpi.S(80));
+            row.Controls.Add(new System.Windows.Forms.Label { Text = "Level:", AutoSize = true, Margin = new Padding(0, Dpi.S(5), Dpi.S(8), 0) });
             lightBtn = Theme.Button("Light"); lightBtn.Click += (s, e) => Preset(DebloatLevel.Light);
             thoroughBtn = Theme.Button("Thorough"); thoroughBtn.Click += (s, e) => Preset(DebloatLevel.Thorough);
             customBtn = Theme.Button("Custom (untick all)"); customBtn.Click += (s, e) => Preset(DebloatLevel.Manual);
-            row.Controls.AddRange(new Control[] { lightBtn, thoroughBtn, customBtn });
+            applyTop = Theme.Button("Apply ticked changes", true);
+            applyTop.Margin = new Padding(Dpi.S(24), 0, 0, 0);
+            applyTop.Click += (s, e) => Apply();
+            row.Controls.AddRange(new Control[] { lightBtn, thoroughBtn, customBtn, applyTop });
             header.Controls.Add(row);
 
-            bannerPanel = new Panel { Dock = DockStyle.Top, Height = 0, BackColor = Theme.ReviewBg, Padding = new Padding(10, 8, 10, 8), Visible = false };
+            bannerPanel = new Panel { Dock = DockStyle.Top, Height = 0, BackColor = Theme.ReviewBg, Padding = new Padding(Dpi.S(10), Dpi.S(8), Dpi.S(10), Dpi.S(8)), Visible = false };
             banner = new System.Windows.Forms.Label { Dock = DockStyle.Fill, ForeColor = Theme.ReviewFg };
             var again = Theme.Button("Remove them again"); again.Dock = DockStyle.Right; again.Click += (s, e) => RemoveAgain();
             bannerPanel.Controls.Add(banner); bannerPanel.Controls.Add(again);
@@ -50,13 +53,13 @@ namespace StorageManager.UI
                 BeginInvoke(new Action(UpdateStatus));
             };
 
-            var bottom = Theme.Row(); bottom.Dock = DockStyle.Bottom; bottom.AutoSize = false; bottom.Height = 46; bottom.Padding = new Padding(0, 10, 0, 0);
+            var bottom = Theme.Row(); bottom.Dock = DockStyle.Bottom; bottom.AutoSize = false; bottom.Height = Dpi.S(46); bottom.Padding = new Padding(0, Dpi.S(10), 0, 0);
             applyBtn = Theme.Button("Apply ticked changes", true); applyBtn.Click += (s, e) => Apply();
             var refresh = Theme.Button("Refresh"); refresh.Click += (s, e) => Load();
-            status = new System.Windows.Forms.Label { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(8, 7, 0, 0) };
+            status = new System.Windows.Forms.Label { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(Dpi.S(8), Dpi.S(7), 0, 0) };
             bottom.Controls.AddRange(new Control[] { applyBtn, refresh, status });
 
-            var card = new Card { Dock = DockStyle.Fill, Padding = new Padding(2) };
+            var card = new Card { Dock = DockStyle.Fill, Padding = new Padding(Dpi.S(2)) };
             card.Controls.Add(list);
             Controls.Add(card);
             Controls.Add(bottom);
@@ -71,16 +74,16 @@ namespace StorageManager.UI
             if (loading) return;
             loading = true;
             status.Text = "Checking what's installed... (takes a few seconds)";
-            applyBtn.Enabled = false;
+            applyBtn.Enabled = applyTop.Enabled = false;
             Task.Run(() => { var i = Debloat.Build(); var c = Debloat.CameBack(); return (i, c); }).ContinueWith(t => BeginInvoke(new Action(() =>
             {
                 loading = false;
-                applyBtn.Enabled = true;
+                applyBtn.Enabled = applyTop.Enabled = true;
                 if (t.IsFaulted) { status.Text = "Couldn't read the list: " + t.Exception?.InnerException?.Message; return; }
                 items = t.Result.i;
                 cameBack = t.Result.c;
                 bannerPanel.Visible = cameBack.Count > 0;
-                bannerPanel.Height = cameBack.Count > 0 ? 50 : 0;
+                bannerPanel.Height = cameBack.Count > 0 ? Dpi.S(50) : 0;
                 banner.Text = cameBack.Count + " app(s) you removed came back, probably after a Windows update: " + string.Join(", ", cameBack.Select(x => x.name));
                 Fill();
             })));
@@ -134,8 +137,8 @@ namespace StorageManager.UI
         {
             if (items == null) return;
             int n = items.Count(i => i.Checked);
-            status.Text = n == 0 ? "Nothing ticked." : n + " changes ticked.";
-            applyBtn.Text = n == 0 ? "Apply ticked changes" : "Apply " + n + " changes";
+            status.Text = n == 0 ? "Nothing ticked yet. Pick a level above or tick items." : n + " changes ticked. Click Apply to make them.";
+            applyBtn.Text = applyTop.Text = n == 0 ? "Apply ticked changes" : "Apply " + n + " changes";
         }
 
         void Apply()
@@ -149,18 +152,18 @@ namespace StorageManager.UI
                       "\n\nSome changes show after you sign out or restart.";
             if (MessageBox.Show(this, msg, "Confirm changes", MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return;
 
-            applyBtn.Enabled = false;
+            applyBtn.Enabled = applyTop.Enabled = false;
             status.Text = "Creating a restore point...";
             Task.Run(() => Debloat.CreateRestorePoint("Before Storage manager de-bloat")).ContinueWith(rp => BeginInvoke(new Action(() =>
             {
                 if (!rp.Result)
                 {
                     var r = MessageBox.Show(this, "A restore point couldn't be created (System Restore may be turned off for this drive).\n\nYou can still undo each change from History. Continue anyway?", "Storage manager", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-                    if (r != DialogResult.Yes) { applyBtn.Enabled = true; status.Text = "Cancelled."; return; }
+                    if (r != DialogResult.Yes) { applyBtn.Enabled = applyTop.Enabled = true; status.Text = "Cancelled."; return; }
                 }
                 Task.Run(() => Debloat.Apply(chosen, s => BeginInvoke(new Action(() => status.Text = s)))).ContinueWith(t => BeginInvoke(new Action(() =>
                 {
-                    applyBtn.Enabled = true;
+                    applyBtn.Enabled = applyTop.Enabled = true;
                     var failed = t.IsFaulted ? new List<string> { t.Exception?.InnerException?.Message } : t.Result;
                     MessageBox.Show(this, failed.Count == 0 ? "All done. Restart the laptop to finish." : "Done, except: " + string.Join(", ", failed) + ".", "Storage manager", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     items = null;

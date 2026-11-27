@@ -17,6 +17,8 @@ namespace StorageManager
         [STAThread]
         static void Main(string[] args)
         {
+            Dpi.InitFromSystem();
+            Theme.Init();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.ThreadException += (s, e) => { Util.Log("UI error: " + e.Exception); MessageBox.Show("Something went wrong: " + e.Exception.Message, "Storage manager", MessageBoxButtons.OK, MessageBoxIcon.Warning); };
@@ -24,6 +26,8 @@ namespace StorageManager
 
             var cmd = args.Length > 0 ? args[0].ToLowerInvariant() : "";
             var arg = args.Length > 1 ? args[1] : "";
+
+            if (cmd != "--after-update") Integration.CleanupOldFiles();
 
             if (cmd == "--tray")
             {
@@ -57,6 +61,13 @@ namespace StorageManager
             bool isNew;
             using (var mutex = new Mutex(true, MainMutex, out isNew))
             {
+                if (!isNew && cmd == "--after-update")
+                {
+                    // the old version is still closing; wait for it
+                    try { isNew = mutex.WaitOne(TimeSpan.FromSeconds(20)); }
+                    catch (AbandonedMutexException) { isNew = true; }
+                }
+                if (cmd == "--after-update") Integration.AfterUpdate();
                 if (!isNew)
                 {
                     // forward the request to the window that's already open

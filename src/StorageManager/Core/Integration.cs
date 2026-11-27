@@ -170,8 +170,10 @@ namespace StorageManager.Core
         }
 
         // ---------- Updates ----------
-        /// <summary>Checks GitHub for a newer release. Returns the new version text, or null.</summary>
-        public static string CheckForUpdate()
+        public class UpdateInfo { public string Version; public string Url; public long Size; }
+
+        /// <summary>Checks GitHub for a newer release. Returns null if there's none or GitHub can't be reached.</summary>
+        public static UpdateInfo CheckForUpdate()
         {
             try
             {
@@ -180,14 +182,78 @@ namespace StorageManager.Core
                 {
                     wc.Headers.Add("User-Agent", "StorageManager");
                     var json = wc.DownloadString("https://api.github.com/repos/edward25m/storage-manager/releases/latest");
+                    Settings.Set("lastUpdateCheck", DateTime.Now.ToString("o"));
                     var m = Regex.Match(json, "\"tag_name\"\\s*:\\s*\"v?([0-9.]+)\"");
-                    if (!m.Success) return null;
+                    var u = Regex.Match(json, "\"browser_download_url\"\\s*:\\s*\"([^\"]+StorageManager\\.exe)\"");
+                    if (!m.Success || !u.Success) return null;
+                    var sz = Regex.Match(json, "\"size\"\\s*:\\s*([0-9]+)");
                     var latest = new Version(m.Groups[1].Value);
                     var cur = new Version(Version.Major, Version.Minor, Math.Max(0, Version.Build));
-                    return latest > cur ? m.Groups[1].Value : null;
+                    if (latest <= cur) return null;
+                    return new UpdateInfo { Version = m.Groups[1].Value, Url = u.Groups[1].Value, Size = sz.Success ? long.Parse(sz.Groups[1].Value) : 0 };
                 }
             }
             catch (Exception ex) { Util.Log("update check: " + ex.Message); return null; }
+        }
+
+        public static bool ShouldAutoCheck
+        {
+            get
+            {
+                DateTime last;
+                return !DateTime.TryParse(Settings.Get("lastUpdateCheck", ""), null, System.Globalization.DateTimeStyles.RoundtripKind, out last) || (DateTime.Now - last).TotalHours >= 24;
+            }
+        }
+
+        public static string DownloadPath => Path.Combine(Util.DataDir, "update", "StorageManager.exe");
+
+        /// <summary>Checks the downloaded file looks like a real program before using it.</summary>
+        public static bool IsValidDownload(string file)
+        {
+            try
+            {
+                var fi = new FileInfo(file);
+                if (!fi.Exists || fi.Length < 100 * 1024) return false;
+                using (var fs = File.OpenRead(file)) return fs.ReadByte() == 'M' && fs.ReadByte() == 'Z';
+            }
+            catch { return false; }
+        }
+
+        /// <summary>Puts the downloaded version in place of the installed (or running) copy and starts it.
+        /// A running program can't be overwritten, but it can be renamed, so the old file becomes .old and is deleted on the next start.</summary>
+        public static void ApplyUpdate(string downloaded)
+        {
+            var target = IsInstalled ? InstalledExe : Util.ExePath;
+            foreach (var p in Process.GetProcessesByName("StorageManager"))
+                if (p.Id != Process.GetCurrentProcess().Id) { try { p.Kill(); p.WaitForExit(3000); } catch { } }
+            var old = target + ".old";
+            try { if (File.Exists(old)) File.Delete(old); } catch { }
+            if (File.Exists(target)) File.Move(target, old);
+            File.Copy(downloaded, target, true);
+            try { File.Delete(downloaded); } catch { }
+            Process.Start(new ProcessStartInfo(target, "--after-update") { UseShellExecute = true });
+        }
+
+        /// <summary>Runs in the new version straight after an update: tidies up and refreshes the registrations.</summary>
+        public static void AfterUpdate()
+        {
+            try
+            {
+                var old = Util.ExePath + ".old";
+                for (int i = 0; i < 10 && File.Exists(old); i++) { try { File.Delete(old); } catch { System.Threading.Thread.Sleep(500); } }
+                if (IsInstalled && RunningFromInstall)
+                {
+                    RegisterContextMenu(InstalledExe);
+                    RegisterUninstall();
+                }
+                if (Settings.GetBool("warnings", true)) EnableTray(true);
+            }
+            catch (Exception ex) { Util.Log("after update: " + ex.Message); }
+        }
+
+        public static void CleanupOldFiles()
+        {
+            try { var old = Util.ExePath + ".old"; if (File.Exists(old)) File.Delete(old); } catch { }
         }
     }
 }

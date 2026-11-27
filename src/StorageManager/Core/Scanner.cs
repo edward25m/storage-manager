@@ -78,12 +78,14 @@ namespace StorageManager.Core
     /// Measures actual space on disk (cloud-only OneDrive files count as ~0). Does not follow junctions.</summary>
     public static class Scanner
     {
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        // Every field is 4 bytes, matching the Windows layout exactly. (Using 8-byte fields here
+        // made .NET insert padding, which shifted every value and produced impossible file sizes.)
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode, Pack = 4)]
         struct WIN32_FIND_DATA
         {
             public uint dwFileAttributes;
-            public long ftCreationTime;
-            public long ftLastAccessTime;
+            public uint ftCreationLow, ftCreationHigh;
+            public uint ftLastAccessLow, ftLastAccessHigh;
             public uint ftLastWriteLow;
             public uint ftLastWriteHigh;
             public uint nFileSizeHigh;

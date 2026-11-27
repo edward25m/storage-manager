@@ -31,13 +31,20 @@ namespace StorageManager.UI
         public static readonly Color ProtBg = Color.FromArgb(230, 241, 251), ProtFg = Color.FromArgb(12, 68, 124);
         public static readonly Color DangerFg = Color.FromArgb(163, 45, 45), DangerBg = Color.FromArgb(252, 235, 235);
 
-        public static Font Font = new Font("Segoe UI", 9.75f);
-        public static Font Small = new Font("Segoe UI", 8.75f);
-        public static Font Bold = new Font("Segoe UI Semibold", 9.75f);
-        public static Font H1 = new Font("Segoe UI Semibold", 15f);
-        public static Font H2 = new Font("Segoe UI Semibold", 11.5f);
-        public static Font Big = new Font("Segoe UI Semibold", 18f);
-        public static Font Icon = new Font("Segoe MDL2 Assets", 11f);
+        public static Font Font, Small, Bold, H1, H2, Big, Icon;
+
+        /// <summary>Creates the fonts in screen pixels for the current scaling.</summary>
+        public static void Init()
+        {
+            Font F(string name, float px) => new Font(name, px * Dpi.F, GraphicsUnit.Pixel);
+            Font = F("Segoe UI", 13f);
+            Small = F("Segoe UI", 11.5f);
+            Bold = F("Segoe UI Semibold", 13f);
+            H1 = F("Segoe UI Semibold", 20f);
+            H2 = F("Segoe UI Semibold", 15.5f);
+            Big = F("Segoe UI Semibold", 24f);
+            Icon = F("Segoe MDL2 Assets", 14.5f);
+        }
 
         public static void LabelColors(Core.Label l, out Color bg, out Color fg)
         {
@@ -70,7 +77,7 @@ namespace StorageManager.UI
                 Font = font ?? Font,
                 ForeColor = color ?? Text,
                 BackColor = Color.Transparent,
-                Margin = new Padding(0, 0, 0, 4),
+                Margin = new Padding(0, 0, 0, Dpi.S(4)),
             };
         }
 
@@ -83,8 +90,8 @@ namespace StorageManager.UI
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlatStyle = FlatStyle.Flat,
                 Font = Font,
-                Padding = new Padding(10, 3, 10, 3),
-                Margin = new Padding(0, 0, 8, 0),
+                Padding = new Padding(Dpi.S(10), Dpi.S(3), Dpi.S(10), Dpi.S(3)),
+                Margin = new Padding(0, 0, Dpi.S(8), 0),
                 Cursor = Cursors.Hand,
                 BackColor = primary ? Accent : Color.White,
                 ForeColor = primary ? Color.White : Text,
@@ -109,7 +116,7 @@ namespace StorageManager.UI
                 HeaderStyle = ColumnHeaderStyle.Nonclickable,
                 Dock = DockStyle.Fill,
             };
-            foreach (var c in cols) lv.Columns.Add(c.name, c.width, c.name.StartsWith("Size") || c.name.StartsWith("Files") || c.name == "Wasted" ? HorizontalAlignment.Right : HorizontalAlignment.Left);
+            foreach (var c in cols) lv.Columns.Add(c.name, Dpi.S(c.width), c.name.StartsWith("Size") || c.name.StartsWith("Files") || c.name == "Wasted" ? HorizontalAlignment.Right : HorizontalAlignment.Left);
             return lv;
         }
 
@@ -139,7 +146,7 @@ namespace StorageManager.UI
 
         public static FlowLayoutPanel Row()
         {
-            return new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, FlowDirection = FlowDirection.LeftToRight, Margin = new Padding(0, 0, 0, 8), BackColor = Color.Transparent };
+            return new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, FlowDirection = FlowDirection.LeftToRight, Margin = new Padding(0, 0, 0, Dpi.S(8)), BackColor = Color.Transparent };
         }
     }
 
@@ -157,7 +164,7 @@ namespace StorageManager.UI
         public Card()
         {
             BackColor = Color.White;
-            Padding = new Padding(14, 12, 14, 12);
+            Padding = new Padding(Dpi.S(14), Dpi.S(12), Dpi.S(14), Dpi.S(12));
             SetStyle(ControlStyles.ResizeRedraw | ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
         }
 
@@ -181,7 +188,7 @@ namespace StorageManager.UI
         public SegmentBar()
         {
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
-            Height = 14;
+            Height = Dpi.S(14);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -198,7 +205,9 @@ namespace StorageManager.UI
                 if (Total > 0)
                     foreach (var s in Segments)
                     {
-                        float w = (float)((double)s.value / Total * Width);
+                        if (s.value <= 0) continue;
+                        float w = (float)Math.Min(Width, Math.Max(0, (double)s.value / Total * Width));
+                        if (x >= Width) break;
                         using (var b = new SolidBrush(s.color)) g.FillRectangle(b, x, 0, w + 0.5f, Height);
                         x += w;
                     }
