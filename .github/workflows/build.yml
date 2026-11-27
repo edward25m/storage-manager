@@ -1,0 +1,42 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: dotnet build src/StorageManager/StorageManager.csproj -c Release
+
+      - name: Collect exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item src/StorageManager/bin/Release/net48/StorageManager.exe out/StorageManager.exe
+          (Get-Item out/StorageManager.exe).Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StorageManager
+          path: out/StorageManager.exe
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/StorageManager.exe
+          name: Storage manager ${{ github.ref_name }}
+          body: |
+            **Download `StorageManager.exe` below**, then double-click it. No installation of anything else is needed (Windows 10 and 11).
+
+            The first time, Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**. This happens because the app isn't signed by a big company.

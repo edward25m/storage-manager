@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using StorageManager.Core;
+
+namespace StorageManager.UI
+{
+    public class HealthPage : StackPage
+    {
+        List<DiskHealth> disks;
+        DateTime checkedAt;
+        bool loading;
+
+        public override void OnShow(object arg)
+        {
+            if (disks == null || (DateTime.Now - checkedAt).TotalMinutes > 10) Load(); else Render();
+        }
+
+        new void Load()
+        {
+            if (loading) return;
+            loading = true;
+            Render();
+            Task.Run(() => Health.Read()).ContinueWith(t => BeginInvoke(new Action(() =>
+            {
+                loading = false;
+                disks = t.IsFaulted ? new List<DiskHealth>() : t.Result;
+                checkedAt = DateTime.Now;
+                Render();
+            })));
+        }
+
+        void Render()
+        {
+            Body.SuspendLayout();
+            Clear();
+            var head = Add(new Panel { Height = 64 });
+            head.Controls.Add(new System.Windows.Forms.Label { Text = "Disk health", Font = Theme.H1, AutoSize = true, Location = new Point(0, 0) });
+            head.Controls.Add(new System.Windows.Forms.Label { Text = loading ? "Checking drives..." : "Checked " + checkedAt.ToString("HH:mm") + ". The tray checks once a day and warns you if a drive gets worse.", AutoSize = true, Location = new Point(2, 38), ForeColor = Theme.Muted });
+            var again = Theme.Button("Check again"); again.Location = new Point(InnerWidth - 120, 4); again.Anchor = AnchorStyles.Top | AnchorStyles.Right; again.Click += (s, e) => Load();
+            head.Controls.Add(again);
+
+            if (disks != null)
+            {
+                if (disks.Count == 0) { var c = Add(NewCard(60)); Place(c, "No drive information available.", Theme.Font, Theme.Muted, 14, 20); }
+                foreach (var d in disks) RenderDisk(d);
+            }
+            Body.ResumeLayout();
+            FitWidths();
+        }
+
+        void RenderDisk(DiskHealth d)
+        {
+            var card = Add(NewCard(200));
+            Place(card, (d.Letters.Length > 0 ? d.Letters + "  ·  " : "") + d.Model, Theme.H2, Theme.Text, 14, 12);
+            Place(card, (d.Media.Length > 0 ? d.Media : "Drive") + " · " + Util.Size(d.Size) + " · " + (d.External ? "external" : "internal") + (d.Bus.Length > 0 ? " · " + d.Bus : ""), Theme.Small, Theme.Muted, 14, 38);
+
+            Color bg, fg;
+            switch (d.State)
+            {
+                case HealthState.Good: bg = Theme.SafeBg; fg = Theme.SafeFg; break;
+                case HealthState.Watch: bg = Theme.ReviewBg; fg = Theme.ReviewFg; break;
+                case HealthState.ReplaceSoon: bg = Theme.DangerBg; fg = Theme.DangerFg; break;
+                default: bg = Theme.SystemBg; fg = Theme.SystemFg; break;
+            }
+            var badge = new System.Windows.Forms.Label { Text = Health.StateText(d.State), AutoSize = true, BackColor = bg, ForeColor = fg, Padding = new Padding(10, 3, 10, 3), Font = Theme.Bold, Anchor = AnchorStyles.Top | AnchorStyles.Right };
+            card.Controls.Add(badge);
+            badge.Location = new Point(InnerWidth - badge.PreferredWidth - 18, 14);
+
+            var tiles = new FlowLayoutPanel { Location = new Point(14, 64), Width = InnerWidth - 28, Height = 74, WrapContents = false, BackColor = Color.Transparent, Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right };
+            int tw = Math.Max(140, (InnerWidth - 28) / 4 - 10);
+            if (d.HealthPercent.HasValue) tiles.Controls.Add(Tile("Health", d.HealthPercent + "%", d.Media == "SSD" ? "of rated life left" : "", tw, d.HealthPercent.Value));
+            else tiles.Controls.Add(Tile("Health", Health.StateText(d.State), d.HealthStatus.Length > 0 ? "Windows says: " + d.HealthStatus : "", tw));
+            tiles.Controls.Add(Tile("Temperature", d.Temperature.HasValue ? d.Temperature + " °C" : "—", d.Temperature.HasValue ? (d.Temperature > (d.Media == "SSD" ? 70 : 55) ? "Hot" : d.Temperature > (d.Media == "SSD" ? 55 : 45) ? "Warm" : "Normal") : "Not reported", tw));
+            tiles.Controls.Add(Tile("Time powered on", d.PowerOnHours.HasValue ? d.PowerOnHours.Value.ToString("N0") + "h" : "—", d.PowerOnHours.HasValue ? About(d.PowerOnHours.Value) : "Not reported", tw));
+            if (d.Reallocated.HasValue || d.Pending.HasValue)
+                tiles.Controls.Add(Tile("Bad sectors", d.BadSectors.ToString(), d.BadSectorsChange.HasValue && d.BadSectorsChange > 0 ? "Up " + d.BadSectorsChange + " since last month" : d.BadSectors == 0 ? "None" : "Not growing", tw));
+            else
+                tiles.Controls.Add(Tile("Errors", ((d.ReadErrors ?? 0) + (d.WriteErrors ?? 0)).ToString(), d.ReadErrors.HasValue ? "Uncorrected read/write errors" : "Not reported", tw));
+            card.Controls.Add(tiles);
+
+            var advice = Place(card, d.Advice, Theme.Font, d.State == HealthState.Good ? Theme.Muted : fg, 14, 148, InnerWidth - 220);
+            int y = Math.Max(148 + advice.Height + 8, 176);
+
+            var letters = d.Letters.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (letters.Length > 0 && !d.External)
+            {
+                var opt = Theme.Button(d.Media == "SSD" ? "Optimize (TRIM)" : d.Media == "Hard disk" ? "Optimize (defragment)" : "Optimize");
+                opt.Location = new Point(InnerWidth - opt.PreferredSize.Width - 20, 146);
+                opt.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                var l = letters[0];
+                opt.Click += (s, e) =>
+                {
+                    Util.RunVisible("defrag " + l + " /O /U /V & echo. & echo Done. You can close this window.", "Optimize " + l);
+                    ActionLog.Add("System", "Optimized drive " + l + (d.Media == "SSD" ? " (TRIM)" : " (defragment)"), l, 0);
+                };
+                card.Controls.Add(opt);
+            }
+            card.Height = y + 10;
+        }
+
+        static string About(int hours)
+        {
+            // laptops typically run ~8 hours a day
+            double days = hours / 24.0;
+            if (days < 60) return "About " + (int)days + " days of running";
+            if (days < 730) return "About " + (int)(days / 30) + " months of running";
+            return "About " + (days / 365).ToString("0.0") + " years of running";
+        }
+
+        Control Tile(string title, string value, string sub, int width, int barPercent = -1)
+        {
+            var p = new Panel { Width = width, Height = 70, Margin = new Padding(0, 0, 10, 0), BackColor = Color.FromArgb(245, 247, 250) };
+            p.Paint += (s, e) =>
+            {
+                TextRenderer.DrawText(e.Graphics, title, Theme.Small, new Point(10, 6), Theme.Muted);
+                TextRenderer.DrawText(e.Graphics, value, Theme.H2, new Point(9, 22), Theme.Text);
+                if (barPercent >= 0)
+                {
+                    using (var b = new SolidBrush(Color.White)) e.Graphics.FillRectangle(b, 10, 52, width - 20, 6);
+                    using (var b = new SolidBrush(barPercent >= 30 ? Theme.Accent : Theme.ReviewFg)) e.Graphics.FillRectangle(b, 10, 52, (width - 20) * barPercent / 100, 6);
+                }
+                else TextRenderer.DrawText(e.Graphics, sub, Theme.Small, new Rectangle(10, 48, width - 14, 18), Theme.Muted, TextFormatFlags.EndEllipsis);
+            };
+            return p;
+        }
+    }
+}
