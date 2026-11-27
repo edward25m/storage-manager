@@ -32,13 +32,18 @@ namespace StorageManager.UI
             menu.Items.Add("Open Storage manager", null, (s, e) => OpenMain(""));
             menu.Items.Add("Check space now", null, (s, e) => Check(true));
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Turn off warnings", null, (s, e) =>
+            menu.Items.Add("Turn off warnings for good", null, (s, e) =>
             {
                 if (MessageBox.Show("Stop low-space warnings? You can turn them back on in Storage manager's settings.", "Storage manager", MessageBoxButtons.YesNo) == DialogResult.Yes)
                 {
                     Integration.EnableTray(false);
                     ExitThread();
                 }
+            });
+            menu.Items.Add("Exit", null, (s, e) =>
+            {
+                icon.Visible = false;
+                ExitThread();
             });
             icon.ContextMenuStrip = menu;
             icon.DoubleClick += (s, e) => OpenMain("");
